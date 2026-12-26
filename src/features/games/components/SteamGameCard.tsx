@@ -3,7 +3,8 @@ import styles from "./SteamGameCard.module.css";
 import { getSteamGameFn } from "../gamesApi";
 
 export default function SteamGameCard(props: { appId: number }) {
-    const game = createMemo(() => getSteamGameFn(props.appId));
+    // Load the card client-side after SSR so users don't get a CDN-cached price in the wrong currency.
+    const game = createMemo(() => getSteamGameFn(props.appId), { ssrSource: "client" });
 
     const percent = () => {
         const { total_positive, total_reviews } = game();
