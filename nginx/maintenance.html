@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <meta http-equiv="refresh" content="60">
+    <title>1Clip is down for maintenance</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;700&family=Orbitron:wght@800&family=Press+Start+2P&display=swap">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #121212;
+            --surface: #1c1c1c;
+            --line: #2e2e2e;
+            --text: #f4eff1;
+            --muted: #aba1a5;
+            --accent: oklch(87.494% 0.23524 151.045);
+            --pink: oklch(0.68 0.26 355);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: grid;
+            place-items: center;
+            padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+            background: var(--bg);
+            color: var(--text);
+            font: 400 1.05rem/1.6 "Chakra Petch", system-ui, sans-serif;
+        }
+
+        main {
+            width: min(100%, 34rem);
+        }
+
+        .brand {
+            font: 1rem "Press Start 2P", system-ui, monospace;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+        }
+
+        .brand span {
+            color: var(--pink);
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            padding: clamp(1.5rem, 6vw, 2.5rem);
+            border-radius: 18px 0 18px 0;
+            corner-shape: bevel square bevel square;
+        }
+
+        h1 {
+            font: 800 clamp(1.7rem, 7vw, 2.6rem)/1.15 "Orbitron", system-ui, sans-serif;
+            text-transform: uppercase;
+            text-wrap: balance;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            color: var(--muted);
+            text-wrap: pretty;
+        }
+
+        .bar {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 4px;
+            margin: 1.75rem 0;
+        }
+
+        .bar i {
+            height: 14px;
+            background: var(--accent);
+            opacity: .15;
+            animation: load 1.8s steps(1) infinite;
+            animation-delay: calc(var(--n) * .15s);
+        }
+
+        @keyframes load {
+            0% {
+                opacity: 1;
+            }
+
+            35% {
+                opacity: .15;
+            }
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 1.5rem;
+            padding: .8rem 1.2rem;
+            background: var(--accent);
+            color: #15101a;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        a:focus-visible {
+            outline: 2px solid var(--text);
+            outline-offset: 3px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .bar i {
+                animation: none;
+                opacity: .5;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <div class="brand">1<span>Clip</span></div>
+        <div class="card">
+            <h1>Down for maintenance</h1>
+            <p>1Clip is currently undergoing scheduled maintenance. We're working behind the scenes to make things
+                better. Thanks for your patience!</p>
+            <div class="bar" aria-hidden="true">
+                <i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i>
+                <i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i>
+                <i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i>
+            </div>
+            <p>This page checks again every 60 seconds.</p>
+            <a href="">Try again now</a>
+        </div>
+    </main>
+</body>
+
+</html>

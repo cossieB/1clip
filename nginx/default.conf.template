@@ -1,0 +1,132 @@
+# ---------------------------------------------------------------
+# http-level (this file is included inside http {} by the image)
+# ---------------------------------------------------------------
+
+# Railway/Cloudflare terminate TLS, so trust the forwarded proto
+map $http_x_forwarded_proto $fwd_proto {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ""      close;
+}
+
+# Maintenance page headers (empty values mean the header isn't sent)
+map $uri $maint_cache {
+    /maintenance.html "no-store";
+    default           "";
+}
+
+map $uri $maint_retry {
+    /maintenance.html "3600";
+    default           "";
+}
+
+server {
+    listen ${PORT};
+    listen [::]:${PORT};
+    server_name _;
+
+    # Railway private-network DNS. Short TTL so redeploys of "app" are picked up.
+    resolver ${NGINX_RESOLVER} valid=10s ipv6=off;
+    set $backend "http://${APP_UPSTREAM}";
+
+    # ---- real client IP (Cloudflare + Railway edge) ----
+    set_real_ip_from 173.245.48.0/20;
+    set_real_ip_from 103.21.244.0/22;
+    set_real_ip_from 103.22.200.0/22;
+    set_real_ip_from 103.31.4.0/22;
+    set_real_ip_from 141.101.64.0/18;
+    set_real_ip_from 108.162.192.0/18;
+    set_real_ip_from 190.93.240.0/20;
+    set_real_ip_from 188.114.96.0/20;
+    set_real_ip_from 197.234.240.0/22;
+    set_real_ip_from 198.41.128.0/17;
+    set_real_ip_from 162.158.0.0/15;
+    set_real_ip_from 104.16.0.0/13;
+    set_real_ip_from 104.24.0.0/14;
+    set_real_ip_from 172.64.0.0/13;
+    set_real_ip_from 131.0.72.0/22;
+
+    set_real_ip_from 2400:cb00::/32;
+    set_real_ip_from 2606:4700::/32;
+    set_real_ip_from 2803:f800::/32;
+    set_real_ip_from 2405:b500::/32;
+    set_real_ip_from 2405:8100::/32;
+    set_real_ip_from 2a06:98c0::/29;
+    set_real_ip_from 2c0f:f248::/32;
+
+    # railway edge proxy
+    set_real_ip_from 100.64.0.0/10;
+
+    real_ip_header CF-Connecting-IP;
+
+    # ---- proxy defaults ----
+    proxy_http_version 1.1;
+    proxy_set_header Host              $host;
+    proxy_set_header X-Forwarded-Proto $fwd_proto;
+    proxy_set_header Upgrade           $http_upgrade;
+    proxy_set_header Connection        $connection_upgrade;
+    proxy_set_header Accept-Encoding   "";   # nginx handles compression
+
+    # verified values, overwrite anything client-sent
+    proxy_set_header CF-Connecting-IP  $remote_addr;
+    proxy_set_header X-Real-IP         $remote_addr;
+    proxy_set_header X-Forwarded-For   $remote_addr;   # don't append client-supplied junk
+
+    gzip on;
+    gzip_proxied any;
+    gzip_types text/plain text/css application/json application/javascript
+               text/javascript image/svg+xml;
+
+    # Security Headers
+    add_header X-Frame-Options "DENY" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Strict-Transport-Security "max-age=31536000;" always;
+
+    # Only sent with the maintenance page
+    add_header Cache-Control $maint_cache always;
+    add_header Retry-After   $maint_retry always;
+
+    # Content-Security-Policy (formatted on multiple lines for readability)
+    set $csp "frame-ancestors 'none';";
+    set $csp "${csp} img-src 'self' https://r2.cossie.dev blob:;";
+    set $csp "${csp} media-src 'self' https://r2.cossie.dev blob:;";
+    set $csp "${csp} connect-src 'self' https://clipz.c04b0b5f451d987b5b3194601eec018a.r2.cloudflarestorage.com https://r2.cossie.dev;";
+    set $csp "${csp} object-src 'none';";
+    set $csp "${csp} style-src 'self' https://fonts.googleapis.com 'unsafe-inline';";
+    set $csp "${csp} frame-src 'self' https://www.youtube.com https://*.twitch.tv https://youtube-nocookie.com;";
+    set $csp "${csp} font-src 'self' https://fonts.gstatic.com;";
+    set $csp "${csp} base-uri 'none';";
+    set $csp "${csp} form-action 'self';";
+    set $csp "${csp} upgrade-insecure-requests;";
+
+    add_header Content-Security-Policy $csp always;
+
+    location = /nginx-health {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok";
+    }
+
+    location = /maintenance.html {
+        internal;
+        root /usr/share/nginx/maintenance;
+    }
+
+    location / {
+        error_page 502 503 504 =503 /maintenance.html;
+
+        set $maintenance "${MAINTENANCE_MODE}";
+        if ($maintenance = "on") {
+            return 503;
+        }
+
+        proxy_connect_timeout 5s;
+        proxy_buffering off;     # keeps streamed SSR streaming
+        proxy_pass $backend;
+    }
+}
