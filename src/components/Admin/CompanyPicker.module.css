@@ -1,0 +1,23 @@
+.field {
+    display: grid;
+    gap: 0.35rem;
+    min-inline-size: 0;
+}
+
+.label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.selected {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--accent-bright);
+    overflow-wrap: anywhere;
+}
+
+.none {
+    font-size: 1.05rem;
+    color: var(--text-subtle);
+}

@@ -30,14 +30,19 @@ export function FormSelect<T, V extends string | number>(_props: SelectProps<T, 
     const selected = () => props.list.find(x => props.getValue(x) == props.selected)
 
     return (
-        <select >
+        <select
+            aria-label={props.label}
+            onChange={e => {
+                const value = e.currentTarget.value
+                props.setSelected(props.list.find(x => String(props.getValue(x)) === value) ?? null)
+            }}
+        >
             <option disabled selected={!selected()} value="">{props.label}</option>
             <For each={props.list}>
                 {item => (
                     <option
                         selected={selected() == item}
                         value={props.getValue(item)}
-                        onClick={() => props.setSelected(item)}
                     >
                         {props.getLabel(item)}
                     </option>
@@ -45,4 +50,4 @@ export function FormSelect<T, V extends string | number>(_props: SelectProps<T, 
             </For>
         </select>
     )
-}
+}

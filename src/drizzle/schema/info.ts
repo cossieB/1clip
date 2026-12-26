@@ -25,7 +25,7 @@ export const games = pgTable("games", {
     dateAdded: timestamp("date_added", { withTimezone: true }).notNull().defaultNow(),
     dateModified: timestamp("date_modified", { withTimezone: true }),
     searchVector: customType({ dataType: () => 'tsvector' })("search_vector").generatedAlwaysAs(sql`(setweight(to_tsvector('english'::regconfig, (COALESCE(title, ''::character varying))::text), 'A'::"char") || setweight(to_tsvector('english'::regconfig, COALESCE(summary, ''::text)), 'B'::"char"))`),
-    steamId: integer("steam_id")
+    steamId: integer("steam_id").unique()
 }, table => [
     index().using("gin", table.searchVector),
     index().on(table.developerId),

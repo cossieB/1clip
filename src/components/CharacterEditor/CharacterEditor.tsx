@@ -2,8 +2,8 @@ import { createStore, createUniqueId, flush, For, Show, untrack } from "solid-js
 import styles from "./CharacterEditor.module.css"
 import { RoleType } from "~/drizzle/models"
 import { SearchAutocomplete } from "../SearchAutocomplete/SearchAutocomplete"
-import { getGamesFn } from "~/features/games/gamesApi"
-import { searchActorsFn } from "~/features/actors/actorsApi"
+import { getGamesAdminFn } from "~/features/games/gamesApi"
+import { searchActorsAdminFn } from "~/features/actors/actorsApi"
 
 // `satisfies` guarantees every entry is a valid enum value (it can't tell you if you forgot one)
 const ROLE_TYPES = ["player character", "major character", "minor character"] as const satisfies readonly RoleType[]
@@ -131,7 +131,7 @@ export function CharacterEditor(props: Props) {
                         label="Add a game"
                         placeholder="Search games to add"
                         noun="games"
-                        search={title => getGamesFn({title})}
+                        search={title => getGamesAdminFn({title})}
                         getLabel={(game) => game.title}
                         exclude={(game) => rows.some((row) => row.gameId === game.gameId)}
                         clearOnSelect
@@ -143,7 +143,7 @@ export function CharacterEditor(props: Props) {
                     label="Add an actor"
                     placeholder="Search actors to add"
                     noun="actors"
-                    search={query => searchActorsFn(query)}
+                    search={query => searchActorsAdminFn(query)}
                     getLabel={(actor) => actor.name}
                     exclude={(actor) => rows.some((row) => row.actorId === actor.actorId)}
                     clearOnSelect
@@ -229,4 +229,4 @@ export function CharacterEditor(props: Props) {
             </Show>
         </div>
     )
-}
+}

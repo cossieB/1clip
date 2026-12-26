@@ -93,3 +93,13 @@ export const getCompaniesAdminFn = GET(async (args: z.input<typeof LimitOffsetSc
         }
     })
 })
+
+export const searchCompaniesAdminFn = GET(async (name: string) => {
+    'use server'
+    const companies = await searchCompaniesFn(name)
+    return respond(companies, {
+        headers: {
+            "Cache-Control": "no-store"
+        }
+    })
+})

@@ -1,4 +1,7 @@
 import z from "zod"
+import { youtubeId } from "~/lib/youtube"
+
+export const TrailerSchema = z.string().refine(link => youtubeId(link) !== null, "Paste a YouTube video link")
 
 export const GameCreateSchema = z.object({
     title: z.string(),
@@ -8,7 +11,8 @@ export const GameCreateSchema = z.object({
     cover: z.string(),
     summary: z.string().optional(),
     releaseDate: z.iso.date(),
-    trailer: z.string().nullish(),
+    trailer: TrailerSchema.nullish(),
+    steamId: z.int().positive().max(2_147_483_647).nullish(),
     media: z.array(z.object({
         key: z.string(),
         contentType: z.string(),
@@ -49,4 +53,4 @@ export const GameFileSchema = z.object({
         contentLength: z.int().max(8 * 1024 * 1024),
         metadata: z.record(z.string(), z.string()).optional()
     }))
-})    
+})    

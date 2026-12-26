@@ -1,4 +1,5 @@
-import { createMemo, createSignal, Loading } from "solid-js";
+import { createMemo, createSignal } from "solid-js";
+import { AdminListPage } from "~/components/Admin/AdminListPage";
 import { AwaitedReturn } from "~/lib/utilityTypes";
 import { getCompaniesAdminFn } from "../companiesApi";
 import { CompaniesDataGrid } from "../components/CompaniesDataGrid";
@@ -14,12 +15,12 @@ export function AdminCompaniesRoute() {
         return [...prev, ...next]
     })
     return (
-        <Loading >
+        <AdminListPage title="Companies" addHref="/admin/companies/add" addLabel="Add company">
             <CompaniesDataGrid
                 rows={companies()}
-                onLoadMore={() => setOffset(companies.length)}
+                onLoadMore={() => setOffset(companies().length)}
                 hasMore={hasMore()}
             />
-        </Loading>
+        </AdminListPage>
     )
 }

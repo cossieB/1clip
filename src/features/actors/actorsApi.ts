@@ -98,3 +98,13 @@ export const getActorsAdminFn = GET(async (args: z.input<typeof LimitOffsetSchem
         }
     })
 })
+
+export const searchActorsAdminFn = GET(async (name: string) => {
+    'use server'
+    const actors = await searchActorsFn(name)
+    return respond(actors, {
+        headers: {
+            "Cache-Control": "no-store"
+        }
+    })
+})

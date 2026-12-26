@@ -1,0 +1,55 @@
+.bar {
+    display: grid;
+    gap: 0.6rem;
+    padding: 1.25rem;
+    background: linear-gradient(100deg, color-mix(in oklch, var(--accent) 12%, var(--surface-1)), var(--surface-1) 65%);
+    border: 1px solid var(--accent-deep);
+    border-radius: var(--bevel) 0 var(--bevel) 0;
+    corner-shape: bevel square bevel square;
+
+    >label:first-child {
+        font: 700 1rem var(--font-header);
+    }
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    input {
+        flex: 1 1 14rem;
+        min-inline-size: 0;
+        font-size: 1.15rem;
+        background: var(--bg);
+    }
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.status {
+    font-size: 0.85rem;
+}
+
+.error {
+    color: var(--danger);
+}
+
+.notes {
+    display: grid;
+    gap: 0.25rem;
+    padding-left: 1.1rem;
+    list-style: square;
+    font-size: 0.9rem;
+    color: var(--warn);
+
+    a {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}

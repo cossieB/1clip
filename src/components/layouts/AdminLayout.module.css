@@ -1,115 +1,102 @@
 .container {
-    width: 100%;
-    height: 100vh;
-    display: flex;
-    overflow: hidden;
+    height: 100dvh;
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+
     main {
-        flex-grow: 1;
         overflow: auto;
+        /* keeps focused fields clear of the sticky save bar */
+        scroll-padding-bottom: 6rem;
     }
 }
 
 .nav {
-    left: 0;
-    top: 0;
-    height: 100vh;
-    width: 15rem;
-    flex-shrink: 0;
-    background: #00000050;
-    font-size: large;
-    z-index: 99;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.25rem 0.75rem;
+    background: var(--surface-1);
+    border-right: 1px solid var(--border);
+    overflow: auto;
 
     ul {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        width: 100%;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        gap: 0.25rem;
     }
 
     li {
-        transition: all 250ms ease;
-        height: 2.5rem;
-        width: 100%;
-        margin-bottom: 0.25rem;
         display: flex;
-        background-color: black;
-        padding-left: 0.5rem;
 
-        &:last-child {
-            margin-top: auto;
-
+        &.current {
+            background: color-mix(in oklch, var(--accent) 12%, transparent);
+            box-shadow: inset 2px 0 var(--accent);
         }
+    }
 
-        .label {
-            height: 100%;
-            width: calc(100% - 2rem);
-            transition: padding 150ms ease;
-
-            &:hover {
-                padding-left: 0.5rem;
-            }
-
-            &:has([aria-current="page"]) {
-                border: 1px solid red;
-                border-right: none;
-            }
-        }
-
-        a {
-            text-decoration: none;
-            color: inherit;
-            height: 100%;
-            width: 100%;
-            display: flex;
-            align-items: center;
-
-        }
-
-        .addBtn {
-            margin-left: auto;
-            height: 100%;
-            width: 2rem;
-            background-color: hsl(0, 50%, 46%);
-
-            a {
-                justify-content: center;
-            }
-
-            svg {
-                transition: scale 250ms ease;
-            }
-
-            &:hover {
-                svg {
-                    scale: 1.5;
-                }
-            }
-
-            &:has([aria-current="page"]) svg {
-                animation: spin infinite 2s linear;
-            }
-        }
-
-        .lockIcon {
-            cursor: pointer;
-
-            &:disabled {
-                background-color: hsl(0, 100%, 20%);
-                background-color: color-mix(in srgb, red 20%, gray);
-            }
-        }
+    a:hover {
+        color: var(--accent-bright);
     }
 }
 
-@keyframes spin {
-    from {
-        rotate: 0deg;
+.brand {
+    padding-inline: 0.75rem;
+    font: 700 1.05rem var(--font-header);
+}
+
+.section {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 0.75rem;
+}
+
+.add {
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    color: var(--text-subtle);
+}
+
+.exit {
+    margin-top: auto;
+    padding-inline: 0.75rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+@media (max-width: 48rem) {
+    .container {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
     }
 
-    to {
-        rotate: 360deg;
+    .nav {
+        gap: 0.5rem;
+        padding: 0.5rem;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+
+        ul {
+            grid-auto-flow: column;
+            justify-content: start;
+            overflow-x: auto;
+        }
+    }
+
+    .brand,
+    .add,
+    .exit {
+        display: none;
+    }
+
+    .section {
+        padding: 0.5rem;
+        font-size: 0.85rem;
+
+        svg {
+            display: none;
+        }
     }
 }

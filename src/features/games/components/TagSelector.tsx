@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, createStore, For, Loading, Show, untrack } from "solid-js";
+import { createMemo, createSignal, For, Loading, Show } from "solid-js";
 import { getAllGenresFn } from "../gamesApi";
 import styles from "./TagSelector.module.css";
 import { XIcon } from "@lucide/solid";
@@ -9,36 +9,30 @@ export type Props = {
 };
 
 const DELIMITER = /[;,]/;
+const MAX_SUGGESTIONS = 12;
 
 export function TagSelector(props: Props) {
-    // Async memo replaces createResource; it's read under <Loading> below
     const allTags = createMemo(() => getAllGenresFn());
-
-    // Seed once from props, deliberately untracked
-    const [tags, setTags] = createStore<string[]>(untrack(() => props.genres));
     const [inputValue, setInputValue] = createSignal("");
 
     let inputRef!: HTMLInputElement;
 
-    const filteredSuggestions = createMemo(() => {
+    const suggestions = createMemo(() => {
         const query = inputValue().trim().toLowerCase();
-        const selected = new Set(tags);
+        const selected = new Set(props.genres);
         return allTags()
             .map(tag => tag.name)
-            .filter(tag => !selected.has(tag) && (query === "" || tag.toLowerCase().includes(query)));
+            .filter(tag => !selected.has(tag) && (query === "" || tag.toLowerCase().includes(query)))
+            .slice(0, MAX_SUGGESTIONS);
     });
 
-    
-    createEffect(() => tags, value => props.onUpdate(value));
-
     const addTags = (newTags: string[]) => {
-        const set = new Set(tags)
-        const cleaned = newTags.map(t => t.trim().toLowerCase()).filter(Boolean).filter(t => !set.has(t));
-        if (!cleaned.length) return;
-        setTags(draft => {
-            draft.push(...cleaned)
-        })
+        const cleaned = [...new Set(newTags.map(t => t.trim().toLowerCase()).filter(Boolean))]
+            .filter(t => !props.genres.includes(t));
+        if (cleaned.length) props.onUpdate([...props.genres, ...cleaned]);
     };
+
+    const remove = (tag: string) => props.onUpdate(props.genres.filter(t => t !== tag));
 
     const handleInput = (e: InputEvent & { currentTarget: HTMLInputElement }) => {
         const val = e.currentTarget.value;
@@ -57,92 +51,58 @@ export function TagSelector(props: Props) {
             e.preventDefault();
             addTags([inputValue()]);
             setInputValue("");
-        } else if (e.key === "Backspace" && inputValue() === "" && tags.length > 0) {
-            setTags(prev => prev.slice(0, -1));
-        } else if (e.key === "Escape") {
-            e.preventDefault();
+        } else if (e.key === "Backspace" && inputValue() === "" && props.genres.length > 0) {
+            props.onUpdate(props.genres.slice(0, -1));
         }
     };
 
     return (
-        <div class={styles.cellWrapper}>
-            <div
-                tabindex={-1}
-                class={styles.portalWrapper}
-                onKeyDown={handleKeyDown}
-                onClick={e => e.stopPropagation()}
-            >
-                <div class={styles.selectedTags}>
-                    
-                    <For each={tags}>
-                        {(tag, i) => (
-                            <span class={styles.editableTag}>
-                                {tag}
+        <div class={styles.root}>
+            <label class={styles.label} for="genre-input">Genres</label>
+            <div class={styles.box}>
+                <For each={props.genres}>
+                    {tag => (
+                        <span class={styles.tag}>
+                            {tag}
+                            <button type="button" class={styles.removeBtn} aria-label={`Remove ${tag}`} onClick={() => remove(tag)}>
+                                <XIcon size={12} />
+                            </button>
+                        </span>
+                    )}
+                </For>
+                <input
+                    id="genre-input"
+                    ref={inputRef}
+                    type="text"
+                    value={inputValue()}
+                    placeholder="Type, then press Enter"
+                    class={styles.input}
+                    onInput={handleInput}
+                    onKeyDown={handleKeyDown}
+                />
+            </div>
+
+            <Loading fallback={<p class={styles.status}>Loading genres…</p>}>
+                <Show when={suggestions().length > 0}>
+                    <div class={styles.suggestions}>
+                        <For each={suggestions()}>
+                            {tag => (
                                 <button
                                     type="button"
-                                    tabindex={-1}
-                                    class={styles.removeBtn}
-                                    aria-label={`Remove ${tag}`}
-                                    onClick={e => {
-                                        setTags(prev => prev.filter((_, idx) => idx !== i()));
-                                        e.stopPropagation();
+                                    class={styles.suggestion}
+                                    onClick={() => {
+                                        addTags([tag]);
+                                        setInputValue("");
+                                        inputRef.focus();
                                     }}
                                 >
-                                    <XIcon size={12} />
+                                    + {tag}
                                 </button>
-                            </span>
-                        )}
-                    </For>
-                    <input
-                        ref={inputRef}
-                        type="text"
-                        value={inputValue()}
-                        placeholder={tags.length === 0 ? "Add tags…" : ""}
-                        class={styles.tagInput}
-                        onInput={handleInput}
-                    />
-                </div>
-
-                <Loading fallback={<div class={styles.status}>Loading genres…</div>}>
-                    <Show when={filteredSuggestions().length > 0}>
-                        <Tags
-                            tags={filteredSuggestions()}
-                            onClick={tag => {
-                                addTags([tag]);
-                                setInputValue("");
-                                inputRef?.focus();
-                            }}
-                        />
-                    </Show>
-                </Loading>
-            </div>
-        </div>
-    );
-}
-
-type P = {
-    tags: string[];
-    onClick: (tag: string) => void;
-};
-
-export function Tags(props: P) {
-    return (
-        <div class={styles.dropdown}>
-            <For each={props.tags}>
-                {tag => (
-                    <button
-                        type="button"
-                        tabindex={-1}
-                        class={styles.dropdownItem}
-                        onClick={e => {
-                            props.onClick(tag);
-                            e.stopPropagation();
-                        }}
-                    >
-                        {tag}
-                    </button>
-                )}
-            </For>
+                            )}
+                        </For>
+                    </div>
+                </Show>
+            </Loading>
         </div>
     );
 }

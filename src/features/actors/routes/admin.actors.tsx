@@ -1,4 +1,5 @@
-import { createMemo, createSignal, Loading } from "solid-js";
+import { createMemo, createSignal } from "solid-js";
+import { AdminListPage } from "~/components/Admin/AdminListPage";
 import { AwaitedReturn } from "~/lib/utilityTypes";
 import { getActorsAdminFn } from "../actorsApi";
 import { ActorsDataGrid } from "../components/ActorsDataGrid";
@@ -14,12 +15,12 @@ export function AdminActorsRoute() {
         return [...prev, ...next]
     })
     return (
-        <Loading >
+        <AdminListPage title="Actors" addHref="/admin/actors/add" addLabel="Add actor">
             <ActorsDataGrid
                 rows={actors()}
-                onLoadMore={() => setOffset(actors.length)}
+                onLoadMore={() => setOffset(actors().length)}
                 hasMore={hasMore()}
             />
-        </Loading>
+        </AdminListPage>
     )
 }

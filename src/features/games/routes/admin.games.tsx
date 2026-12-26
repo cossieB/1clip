@@ -1,7 +1,8 @@
-import { createSignal, createMemo, Errored, Loading } from "solid-js"
+import { createMemo, createSignal } from "solid-js"
+import { AdminListPage } from "~/components/Admin/AdminListPage"
+import { AwaitedReturn } from "~/lib/utilityTypes"
 import { GamesDataGrid } from "../components/GamesDataGrid"
 import { getGamesAdminFn } from "../gamesApi"
-import { AwaitedReturn } from "~/lib/utilityTypes"
 
 const LIMIT = 1000
 
@@ -15,14 +16,12 @@ export function AdminGamesRoute() {
     })
 
     return (
-        <Errored fallback={(err) => <p>{(err() as Error).message}</p>}>
-            <Loading fallback={<p>Loading games…</p>}>
-                <GamesDataGrid
-                    games={games()}
-                    hasMore={hasMore()}
-                    onLoadMore={() => setCursor(games().at(-1)?.gameId)}
-                />
-            </Loading>
-        </Errored>
+        <AdminListPage title="Games" addHref="/admin/games/add" addLabel="Add game">
+            <GamesDataGrid
+                rows={games()}
+                hasMore={hasMore()}
+                onLoadMore={() => setCursor(games().at(-1)?.gameId)}
+            />
+        </AdminListPage>
     )
 }

@@ -1,47 +1,56 @@
-
 import * as api from "../platformsApi"
 import { useUpload } from "~/hooks/useUpload";
 import { ContentEditable } from "~/components/Forms/ContentEditable";
 import { getLogoSignedUrls } from "~/integrations/storageService/serverFn";
-import { createSignal, createStore, useContext } from "solid-js";
+import { createSignal, createStore, Show, useContext } from "solid-js";
 import { ToastContext } from "~/components/Toast/ToastProvider";
 import { TextField } from "~/components/Forms/Textfield";
-import { ImageUpload } from "~/components/Forms/ImageUpload";
 import { AwaitedReturn } from "~/lib/utilityTypes";
 import { useToastError } from "~/hooks/useToastError";
-import styles from "./PlatformForm.module.css"
+import { AdminPage, Panel, RichText, SaveBar } from "~/components/Admin/AdminPage";
+import { ArtworkPicker } from "~/components/Admin/ArtworkPicker";
+import shared from "~/components/Admin/Admin.module.css"
 
 type Platform = Awaited<ReturnType<typeof api.getPlatformFn>>
 
-export function PlatformForm(props: { platform?: Platform}) {
+export function PlatformForm(props: { platform?: Platform }) {
     const abortController = new AbortController
     const { addToast } = useContext(ToastContext)
     const toastError = useToastError()
     const [platform, setPlatform] = createStore(() => ({
         platformId: props.platform?.platformId,
         name: props.platform?.name ?? "",
-        releaseDate: props.platform?.releaseDate,
+        releaseDate: props.platform?.releaseDate ?? "",
         logo: props.platform?.logo ?? "",
         summary: props.platform?.summary ?? ""
     }))
     const { isUploading, setFiles, convertAndUpload } = useUpload(abortController)
     const [submitting, setSubmitting] = createSignal(false)
 
+    const missing = () => [
+        !platform.name.trim() && "name",
+        !platform.logo && "logo",
+        !platform.releaseDate && "release date",
+        !platform.summary && "summary",
+    ].filter(Boolean) as string[]
+
     async function handleSubmit(e: SubmitEvent) {
         e.preventDefault()
+        if (submitting()) return
+        if (missing().length) return addToast({ text: `Still needed: ${missing().join(", ")}`, type: "warning" })
         setSubmitting(true)
         try {
             const files: AwaitedReturn<typeof convertAndUpload> = await convertAndUpload(getLogoSignedUrls)
-            const f = files.at(0)
-            if (f) setPlatform(s => { s.logo = f.key })
+            const logo = files.at(0)?.key ?? platform.logo
 
-            if (platform.platformId) {                
-                const edited = await api.editPlatformFn({ ...platform, platformId: platform.platformId });
-                setPlatform(() => edited)
-                addToast({ text: "Successfully edited developer, " + platform.platformId, type: "info" })                
+            if (platform.platformId) {
+                await api.editPlatformFn({ ...platform, logo, platformId: platform.platformId })
+                setFiles(() => [])
+                setPlatform(s => { s.logo = logo })
+                addToast({ text: "Changes saved", type: "info" })
             }
-            else {                
-                await api.createPlatformFn(platform as any)
+            else {
+                await api.createPlatformFn({ ...platform, logo })
             }
         }
         catch (error) {
@@ -53,52 +62,55 @@ export function PlatformForm(props: { platform?: Platform}) {
     }
 
     return (
-        <div>
-            <form
-                class={["form card", styles.form]}
-                onSubmit={handleSubmit}
-            >
-                <TextField
-                    label="Name"
-                    onChange={e => setPlatform(s => { s.name = e.currentTarget.value })}
-                    autocomplete="off"
-                    value={platform.name}
-                />
-                <ImageUpload
-                    setFile={(file, objectUrl) => {
-                        setFiles(s => [{ file, field: "logo" }])
-                        setPlatform(s => { s.logo = objectUrl })
-                    }}
-                    image={platform.logo}
-                />
+        <AdminPage
+            title={props.platform ? platform.name || "Untitled platform" : "Add platform"}
+            back={{ href: "/admin/platforms", label: "platforms" }}
+            actions={
+                <Show when={props.platform}>
+                    <a class="button" href={`/platforms/${props.platform!.platformId}`}>View page</a>
+                </Show>
+            }
+        >
+            <form onSubmit={handleSubmit} autocomplete="off" novalidate>
+                <div class={shared.columns}>
+                    <Panel title="Details">
+                        <TextField
+                            label="Name"
+                            value={platform.name}
+                            onInput={val => setPlatform(s => { s.name = val })}
+                        />
+                        <div class={shared.pair}>
+                            <TextField
+                                label="Release date"
+                                type="date"
+                                value={platform.releaseDate}
+                                onInput={val => setPlatform(s => { s.releaseDate = val })}
+                            />
+                        </div>
+                        <RichText label="Summary">
+                            <ContentEditable
+                                html={platform.summary}
+                                setter={summary => setPlatform(s => { s.summary = summary })}
+                                label="Summary"
+                            />
+                        </RichText>
+                    </Panel>
 
-                <TextField
-                    label="Release Date"
-                    onChange={e => setPlatform(s => { s.releaseDate = e.currentTarget.value })}
-                    value={platform.releaseDate ?? ""}
-                    type="date"
-                />
-
-                <ContentEditable
-                    html={platform.summary}
-                    setter={summary => setPlatform(s => { s.summary = summary })}
-                    label="Summary"
-                />
-                <button
-                    type="submit"
-                    disabled={
-                        !platform.name ||
-                        !platform.releaseDate ||
-                        !platform.logo ||
-                        !platform.summary ||
-                        isUploading() ||
-                        submitting()
-                    }
-                >
-                    Submit
-                </button>
+                    <Panel title="Artwork">
+                        <ArtworkPicker
+                            label="Logo"
+                            ratio="16 / 9"
+                            fit="contain"
+                            image={platform.logo}
+                            onPick={file => {
+                                setFiles(() => [{ file, field: "logo" }])
+                                setPlatform(s => { s.logo = URL.createObjectURL(file) })
+                            }}
+                        />
+                    </Panel>
+                </div>
+                <SaveBar missing={missing()} busy={submitting() || isUploading()} label={props.platform ? "Save changes" : "Add platform"} />
             </form>
-        </div>
+        </AdminPage>
     )
 }
-

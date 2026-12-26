@@ -1,7 +1,8 @@
-import { createMemo, createSignal, Loading } from "solid-js";
-import { PlatformsDataGrid } from "~/features/platforms/components/PlatformsDataGrid";
-import { getPlatformsAdminFn } from "~/features/platforms/platformsApi";
+import { createMemo, createSignal } from "solid-js";
+import { AdminListPage } from "~/components/Admin/AdminListPage";
 import { AwaitedReturn } from "~/lib/utilityTypes";
+import { getPlatformsAdminFn } from "../platformsApi";
+import { PlatformsDataGrid } from "../components/PlatformsDataGrid";
 
 const LIMIT = 1000
 
@@ -14,12 +15,12 @@ export function AdminPlatformsRoute() {
         return [...prev, ...next]
     })
     return (
-        <Loading >
+        <AdminListPage title="Platforms" addHref="/admin/platforms/add" addLabel="Add platform">
             <PlatformsDataGrid
                 rows={platforms()}
-                onLoadMore={() => setOffset(platforms.length)}
+                onLoadMore={() => setOffset(platforms().length)}
                 hasMore={hasMore()}
             />
-        </Loading>
+        </AdminListPage>
     )
 }

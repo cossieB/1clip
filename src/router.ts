@@ -13,6 +13,7 @@ import { AdminCompaniesRoute } from '~/features/companies/routes/admin.companies
 import { AdminCompanyCreate } from '~/features/companies/routes/admin.company.new';
 import { AdminCompanyRoute } from '~/features/companies/routes/admin.company[id]';
 import { CompanyIdRoute } from '~/features/companies/routes/company[id]';
+import { AdminHome } from '~/components/Admin/AdminHome';
 import { AdminGameCreateRoute } from '~/features/games/routes/admin.game.create';
 import { AdminGameRoute } from '~/features/games/routes/admin.game[id]';
 import { AdminGamesRoute } from '~/features/games/routes/admin.games';
@@ -182,7 +183,7 @@ export const Router = createRouter({
             preload: () => void ensureAdminOrRedirect(),
             children: [{
                 path: "/",
-                component: () => "Admin Page"
+                component: AdminHome
             }, {
                 path: "/games",
                 component: AdminGamesRoute
@@ -240,4 +241,4 @@ export const Router = createRouter({
     ]
 });
 
-export const { paths } = Router;
+export const { paths } = Router;

@@ -1,0 +1,23 @@
+.tasks {
+    border-top: 1px solid var(--border);
+
+    a {
+        display: grid;
+        gap: 0.2rem;
+        padding: 1.1rem 0.5rem;
+        border-bottom: 1px solid var(--border);
+
+        &:hover {
+            background: color-mix(in oklch, var(--accent) 8%, transparent);
+        }
+    }
+
+    strong {
+        font-size: 1.1rem;
+        color: var(--accent-bright);
+    }
+
+    span {
+        color: var(--text-muted);
+    }
+}
