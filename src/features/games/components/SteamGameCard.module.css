@@ -1,0 +1,92 @@
+.card {
+    --bevel: 18px;
+    align-content: start;
+    padding: 0;
+    gap: 0;
+    overflow: clip;
+    margin-bottom: 1rem;
+}
+
+.cover {
+    width: 100%;
+    height: 15rem;
+    object-fit: cover;
+    background: var(--surface-3);
+}
+
+.body {
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.title {
+    font-size: 1.35rem;
+    line-height: 1.2;
+    text-wrap: balance;
+}
+
+.date {
+    font-size: 0.85rem;
+}
+
+.description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+}
+
+.reviews {
+    display: grid;
+    gap: 0.4rem;
+
+    & strong {
+        color: var(--text);
+    }
+}
+
+/* segmented like a health bar */
+.meter {
+    height: 10px;
+    background: linear-gradient(to right, var(--accent) var(--score), var(--surface-3) var(--score));
+    mask: repeating-linear-gradient(to right, #000 0 calc(5% - 3px), transparent 0 5%);
+}
+
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.price {
+    font: 700 1.25rem var(--font-header);
+}
+
+.message {
+    padding: 1.25rem 1.5rem;
+}
+
+.retry {
+    justify-self: start;
+    margin: 0 1.5rem 1.5rem;
+}
+
+.pricing {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.discount {
+    padding: 0.15rem 0.4rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+}
+
+.initial {
+    font-size: 0.85rem;
+}
