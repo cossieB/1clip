@@ -9,6 +9,7 @@ app.config.timestamp_*.js
 # Environment
 .env
 .env*.local
+.env.test
 
 # dependencies
 /node_modules
@@ -26,3 +27,8 @@ gitignore
 # System Files
 .DS_Store
 Thumbs.db
+
+# Playwright
+/playwright/.auth/
+test-data/
+test-results/

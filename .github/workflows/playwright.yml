@@ -16,7 +16,7 @@ jobs:
     
     - uses: actions/setup-node@v4
       with:
-        node-version: lts/*
+        node-version: 26
         cache: 'npm'
         
     - name: Install dependencies
@@ -30,9 +30,17 @@ jobs:
         cat <<EOF > .env.test
         NODE_ENV="test"
         DATABASE_URL="postgres://user:password@localhost:2345/tests"
-        REDIS_URL="redis://localhost:6378"
+        REDIS_URL="redis://localhost:9736"
         BETTER_AUTH_SECRET="01234567890123456789012345678901"
         BETTER_AUTH_URL="http://localhost:1337"
+        JANITOR_KEY="test"
+        RESEND_KEY="test"
+        CLOUDFLARE_TOKEN="test"
+        ACCESS_KEY_ID="test"
+        SECRET_ACCESS_KEY="test"
+        CLOUDFLARE_ENDPOINT="http://localhost:9999"
+        VITE_STORAGE_DOMAIN="http://localhost:9999"
+        VITE_SITE_URL="http://localhost:1337"
         EOF
         
     - name: Install Playwright Browsers

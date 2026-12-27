@@ -75,7 +75,7 @@ export default defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: 'npx drizzle-kit push && npm run build && node --env-file=.env.test .output/server/index.mjs',
+    command: 'npx drizzle-kit push && npm run build && node --env-file=.env.test dist/server/node.js',
     url: 'http://localhost:1337',
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
@@ -85,7 +85,7 @@ export default defineConfig({
       NODE_ENV: "test",
       PORT: "1337",
       DATABASE_URL: "postgres://user:password@localhost:2345/tests",
-      REDIS_URL: "redis://localhost:6378",
+      REDIS_URL: "redis://localhost:9736",
       BETTER_AUTH_SECRET: "01234567890123456789012345678901",
       BETTER_AUTH_URL: "http://localhost:1337"
     }

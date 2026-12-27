@@ -15,12 +15,14 @@ export function LoginForm() {
             }} >
             <TextField
                 label="Username"
+                data-testid="username"
                 onInput={val => setInput(s => { s.username = val })}
                 autofocus
                 required
             />
             <TextField
                 label="Password"
+                data-testid="password"
                 type="password"
                 onInput={val => setInput(s => { s.password = val })}
                 required

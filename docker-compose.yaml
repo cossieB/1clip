@@ -2,7 +2,7 @@ services:
   redis:
     image: redis:8-alpine
     ports:
-      - "6378:6379"
+      - "9736:6379"
 
   pg:
     image: postgres:18-alpine

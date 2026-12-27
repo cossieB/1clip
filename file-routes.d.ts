@@ -75,6 +75,13 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/api/testing/verification-token";
+      page: false;
+      $GET: FileRouteLazyRef<Pick<typeof import("./src/routes/api/testing/verification-token"), Extract<"GET", keyof typeof import("./src/routes/api/testing/verification-token")>>>;
+      $HEAD: FileRouteLazyRef<Pick<typeof import("./src/routes/api/testing/verification-token"), Extract<"GET", keyof typeof import("./src/routes/api/testing/verification-token")>>>;
+      $$route?: undefined;
+    },
+    {
       path: "/sitemap.xml";
       page: false;
       $GET: FileRouteLazyRef<Pick<typeof import("./src/routes/sitemap.xml"), Extract<"GET", keyof typeof import("./src/routes/sitemap.xml")>>>;

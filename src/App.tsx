@@ -8,6 +8,8 @@ export default function App() {
   const refetch = () => refresh(session);
 
   onSettled(() => {
+    // e2e tests wait for this: before it, the server-rendered page has no event handlers
+    document.body.setAttribute("data-test-ready", "")
     window.addEventListener("focus", refetch)
     return () => {
       window.removeEventListener("focus", refetch)
