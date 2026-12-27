@@ -10,7 +10,7 @@ import { SiteTitle } from "~/components/CustomSiteTitle";
 
 export function PostId() {
     const params = useParams(paths.posts)
-    const post = createMemo(() => getPostFn(Number(params.postId)))
+    const post = createMemo(() => getPostFn(Number(params.postId)), { deferStream: true })
     const navigate = useNavigate()
     return (
         <Loading fallback={<PostSkeleton />}>

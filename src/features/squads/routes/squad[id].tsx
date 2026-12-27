@@ -8,7 +8,7 @@ import { getSquadFn } from "../squadsApi"
 
 export function SquadIdRoute() {
     const params = useParams(paths.squads)
-    const squad = createMemo(() => getSquadFn(Number(params.squadId)))
+    const squad = createMemo(() => getSquadFn(Number(params.squadId)), { deferStream: true })
     const navigate = useNavigate()
     return (
         <Loading fallback={<SquadSkeleton />}>

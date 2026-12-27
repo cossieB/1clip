@@ -1,0 +1,14 @@
+#!/bin/sh
+# purge-cache all | purge-cache /games/5 /companies/2 | purge-cache '/games*'
+DIR=/var/cache/nginx/pages
+[ $# -eq 0 ] && { echo "usage: purge-cache all | <path>..." >&2; exit 1; }
+[ "$1" = all ] && { find "$DIR" -type f -delete; echo "purged everything"; exit; }
+
+for path in "$@"; do
+    [ "$path" != / ] && path=${path%/}
+    pattern=$(printf '%s' "$path" | sed 's/[*]/[^?]*/g')
+    grep -rlaE "^KEY: [^/]*${pattern}\?" "$DIR" | while read -r file; do
+        grep -am1 '^KEY: ' "$file"
+        rm -f "$file"
+    done
+done

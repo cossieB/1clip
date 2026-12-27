@@ -31,10 +31,10 @@ export const GameCreateSchema = z.object({
 export const GameEditSchema = GameCreateSchema.partial().extend({ gameId: z.int() })
 
 export const GetGamesSchema = z.object({
-    developerId: z.int(),
-    publisherId: z.int(),
-    actorId: z.int(),
-    platformId: z.int(),
+    developerId: z.coerce.number().int(),
+    publisherId: z.coerce.number().int(),
+    actorId: z.coerce.number().int(),
+    platformId: z.coerce.number().int(),
     genre: z.string(),
     cursor: z.int(),
     fullTextSearch: z.string(),
