@@ -52,6 +52,16 @@ map $page_path $page_args {
     default "";
 }
 
+# ?dialog= and ?token= change the render on any page: never cache those
+map "$arg_dialog$arg_token" $has_dialog {
+    ""      0;
+    default 1;
+}
+map $has_dialog $upstream_args {
+    1       $args;
+    default $page_args;
+}
+
 # Signed-in visitors (also matches the __Secure- prefixed cookie)
 map $http_cookie $is_authed {
     "~spectre\.session_token=" 1;
@@ -162,15 +172,15 @@ server {
 
     error_page 502 503 504 =503 /maintenance.html;
 
-    # Feeds: 1h (404: 10m), signed-in visitors bypass
-    location ~ "^/(posts|squads)(/\d+)?/?$" {
+    # Home and feeds: 1h (404: 10m), signed-in visitors bypass
+    location ~ "^/((posts|squads)(/\d+)?/?)?$" {
         if ($maintenance = "on") {
             return 503;
         }
 
         include /etc/nginx/snippets/page-cache.conf;
-        proxy_cache_bypass $is_authed;   # don't read from cache
-        proxy_no_cache     $is_authed;   # don't write to cache
+        proxy_cache_bypass $is_authed $has_dialog;   # don't read from cache
+        proxy_no_cache     $is_authed $has_dialog;   # don't write to cache
         proxy_cache_valid  200 1d;
         proxy_cache_valid  404 10m;
     }
@@ -183,6 +193,8 @@ server {
 
         set $upstream_cookie "";         # render anonymously: nothing personal gets cached
         include /etc/nginx/snippets/page-cache.conf;
+        proxy_cache_bypass $has_dialog;
+        proxy_no_cache     $has_dialog;
         proxy_cache_valid 200 7d;
         proxy_cache_valid 404 1d;
     }
