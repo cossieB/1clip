@@ -20,18 +20,18 @@ export function Dialog() {
                 return "Sign Up"
             case "reset":
                 return "Reset Password"
-            default:
-                setSearch({ dialog: undefined })
         }
     }
 
     createEffect(
         () => search.dialog,
         d => {
-            if (d)
-                dialog.showModal()
-            else
-                dialog.close()
+            if (d === "signin" || d === "signup" || d === "reset")
+                return dialog.showModal()
+            dialog.close()
+            // drop unknown ?dialog= values here: effects never run during SSR
+            if (d !== undefined)
+                setSearch({ dialog: undefined }, { replace: true })
         })
 
     return (

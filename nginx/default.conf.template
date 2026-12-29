@@ -61,6 +61,11 @@ map $has_dialog $upstream_args {
     1       $args;
     default $page_args;
 }
+# "?a=1", never "?&a=1": the app should see a canonical URL
+map $upstream_args $upstream_query {
+    ""                 "";
+    "~^&?(?<query>.*)$" "?$query";
+}
 
 # Signed-in visitors (also matches the __Secure- prefixed cookie)
 map $http_cookie $is_authed {
