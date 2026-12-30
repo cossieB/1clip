@@ -17,7 +17,7 @@ export function GamesList(props: { filters: z.input<typeof GetGamesSchema> }) {
     const games = createMemo(async (prev: G = []) => {
         const next = await getGamesFn({
             ...props.filters,
-            limit: 20,
+            limit: 50,
             cursor: cursor()
         })
         if (next.length === 0) done = true
