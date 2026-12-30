@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For, Setter, SourceAccessor } from "solid-js";
+import { createMemo, For } from "solid-js";
 import styles from "./Editor.module.css"
 
 export const TOKEN_REGEX = /(?<hash>(?<=^|\s)#\w+\b)|(?<mention>(?<=^|\s)@[A-Za-z]\w{2,14}\b)|(?<url>https?:\/\/\S+)/g
@@ -27,12 +27,12 @@ type Props = {
 }
 
 export function Editor(props: Props) {
-    const segments = createMemo(() => tokenize(props.content))    
+    const segments = createMemo(() => tokenize(props.content))
     return (
         <div aria-role="group" class={styles.editor}>
             <div class={styles.backdrop} aria-hidden="true">
-                <For each={segments()}>
-                    {(s) => (s.type ? <span class={styles[s.type]}>{s.text}</span> : s.text)}
+                <For each={segments()} keyed={false}>
+                    {s => <span class={s().type ? styles[s().type!] : undefined}>{s().text}</span>}
                 </For>
                 {/* keeps a trailing newline from collapsing so heights stay in sync */}
                 {"\u200b"}

@@ -2,7 +2,7 @@ import { createMemo, Loading, Show } from "solid-js";
 import { getCompanyFn } from "../companiesApi";
 import { useParams } from "@solidjs/router";
 import { paths } from "~/router";
-import NotFound from "~/routes/[...404]";
+import { NotFound } from "~/components/NotFound/NotFound";
 import { httpHeader } from "@solidjs/web";
 import { Meta } from "@solidjs/meta";
 import { mediaSrc } from "~/utils/mediaSrc";

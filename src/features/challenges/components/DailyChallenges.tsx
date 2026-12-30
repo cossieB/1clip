@@ -55,16 +55,16 @@ function ChallengeList(props: {challenges: SourceAccessor<AwaitedReturn<typeof g
             />
 
             <ul class={styles.list}>
-                <For each={props.challenges()}>
+                <For each={props.challenges()} keyed={item => item.challengeId}>
                     {(c) => (
-                        <li class={styles.item} data-done={String(c.completed)}>
+                        <li class={styles.item} data-done={String(c().completed)}>
                             <span class={styles.check} aria-hidden="true" />
                             <div class={styles.text}>
-                                <strong>{c.title}</strong>
-                                <span>{c.description}</span>
+                                <strong>{c().title}</strong>
+                                <span>{c().description}</span>
                             </div>
-                            <span class={["badge", `${c.completed ? "ok" : "info"}`]}>
-                                +{c.xpReward} XP
+                            <span class={["badge", `${c().completed ? "ok" : "info"}`]}>
+                                +{c().xpReward} XP
                             </span>
                         </li>
                     )}

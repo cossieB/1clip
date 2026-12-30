@@ -14,7 +14,19 @@
             "type": "image/png"
         }
     ],
-    "theme_color": "#ffffff",
-    "background_color": "#ffffff",
-    "display": "standalone"
+    "theme_color": "#0b0b12",
+    "background_color": "#0b0b12",
+    "display": "standalone",
+    "id": "/",
+    "scope": "/",
+    "shortcuts": [
+        {
+            "name": "Clips",
+            "url": "/posts"
+        },
+        {
+            "name": "New post",
+            "url": "/posts/create"
+        }
+    ]
 }

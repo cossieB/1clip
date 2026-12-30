@@ -193,9 +193,9 @@ function ApplicationsDialog(props: ParentProps<{ onClose: () => void, id: number
         observer = new IntersectionObserver((entries) => {
             const last = entries.at(-1);
             if (last?.isIntersecting && !done) {
-                const commentId = Number((last.target as HTMLElement).dataset.commentId);
-                const item = applications().find(comment => comment.applicationId === commentId);
-                if (item) setCursor(commentId)
+                const applicationId = Number((last.target as HTMLElement).dataset.applicationId);
+                const item = applications().find(comment => comment.applicationId === applicationId);
+                if (item) setCursor(applicationId)
             }
         })
         const open = () => {
@@ -221,7 +221,7 @@ function ApplicationsDialog(props: ParentProps<{ onClose: () => void, id: number
 
     })
     createEffect(
-        () => applications.length,
+        () => applications().length,
         () => {
             setTimeout(() => {
                 const cards = document.querySelectorAll<HTMLElement>(`[data-application-id]`);
@@ -256,10 +256,10 @@ function ApplicationsDialog(props: ParentProps<{ onClose: () => void, id: number
                     </header>
                     <div class={styles.dialogBody}>
                         <Loading>
-                            <For each={applications()} fallback={<p>No Applications Yet</p>}>
+                            <For each={applications()} keyed={a => a.applicationId} fallback={<p>No Applications Yet</p>}>
                                 {application =>
                                     <ApplicationBlock
-                                        application={application}
+                                        application={application()}
                                         onChange={() => refresh(applications)}
                                     />}
                             </For>

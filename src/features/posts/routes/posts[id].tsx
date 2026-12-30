@@ -3,7 +3,7 @@ import { PostBlock } from "../components/PostBlock";
 import { paths } from "~/router";
 import { createMemo, Loading, Show } from "solid-js";
 import { getPostFn } from "../postsApi";
-import NotFound from "~/routes/[...404]";
+import { NotFound } from "~/components/NotFound/NotFound";
 import { CommentList } from "~/features/comments/components/CommentList";
 import { PostSkeleton } from "~/components/Skeletons/Skeletons";
 import { SiteTitle } from "~/components/CustomSiteTitle";

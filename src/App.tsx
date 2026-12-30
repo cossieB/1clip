@@ -11,6 +11,7 @@ export default function App() {
     // e2e tests wait for this: before it, the server-rendered page has no event handlers
     document.body.setAttribute("data-test-ready", "")
     window.addEventListener("focus", refetch)
+    if (import.meta.env.PROD) navigator.serviceWorker?.register("/sw.js")
     return () => {
       window.removeEventListener("focus", refetch)
     }

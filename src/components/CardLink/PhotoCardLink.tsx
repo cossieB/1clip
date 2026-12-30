@@ -1,5 +1,5 @@
 import styles from "./PhotoCardLink.module.css"
-import { For, Loading } from "solid-js"
+import { For, Repeat } from "solid-js"
 import { mediaSrc } from "~/utils/mediaSrc"
 
 type Props = {
@@ -73,13 +73,13 @@ export function PhotoCardGrid<T>(props: P<T>) {
 export function PhotoCardGridSkeleton() {
     return (
         <div class={styles.grid}>
-            <For each={new Array(50).fill(null)}>
-                {_ =>
+            <Repeat count={50}>
+                {() =>
                     <div class={styles.card} style={{ "pointer-events": "none" }}>
                         <div class="pulse" style={{ height: "15rem" }} />
                     </div>
                 }
-            </For>
+            </Repeat>
         </div>
     )
 }

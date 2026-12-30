@@ -25,5 +25,6 @@ export const [notificationsMemo, setNotificationsMemo] = createOptimisticStore((
     if (!session().data) return []
     return getNotifications()
 }, [], {
-    ssrSource: "client"
+    ssrSource: "client",
+    key: n => n.notificationId
 })

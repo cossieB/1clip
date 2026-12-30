@@ -2,7 +2,7 @@ import { getGameFn } from "../gamesApi";
 import { createMemo, Loading, Show } from "solid-js";
 import { useParams } from "@solidjs/router";
 import { paths } from "~/router";
-import NotFound from "~/routes/[...404]";
+import { NotFound } from "~/components/NotFound/NotFound";
 import { GamePage } from "../components/GamePage";
 import { SiteTitle } from "~/components/CustomSiteTitle";
 import { httpHeader } from "@solidjs/web";

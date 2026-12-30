@@ -278,3 +278,19 @@
 
     }
 }
+/* mobile app header: brand + account menu */
+@media (max-width:720px) {
+    .shell { align-content: start }
+    .rail {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        position: static;
+        height: auto;
+        overflow: visible;
+        padding: .6rem 0;
+    }
+    .rail > .nav, .rail > .postbtn { display: none }
+    body { margin-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)) }
+}

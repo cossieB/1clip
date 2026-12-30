@@ -2,7 +2,7 @@ import { createMemo, Loading, refresh, Show } from "solid-js";
 import { getCompanyFn } from "../companiesApi";
 import { query, useParams } from "@solidjs/router";
 import { paths } from "~/router";
-import NotFound from "~/routes/[...404]";
+import { NotFound } from "~/components/NotFound/NotFound";
 import { Spinner } from "~/components/Loader/Spinner";
 import { CompanyForm } from "../components/CompanyForm";
 import { respond } from "@solidjs/web";

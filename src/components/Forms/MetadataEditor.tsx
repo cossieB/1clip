@@ -52,8 +52,8 @@ export function MetadataEditor(props: Props) {
         setRows(rs => {
             const item = rs.find(r => r.id == id)
             if (item) {
-                patch.key && (item.key = patch.key)
-                patch.value && (item.value = patch.value)
+                if (patch.key !== undefined) item.key = patch.key;
+                if (patch.value !== undefined) item.value = patch.value
             }
         })
 

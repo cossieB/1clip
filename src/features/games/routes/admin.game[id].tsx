@@ -3,7 +3,7 @@ import { getGameFn } from "../gamesApi";
 import { useParams } from "@solidjs/router";
 import { paths } from "~/router";
 import { GameForm } from "../components/GameForm";
-import NotFound from "~/routes/[...404]";
+import { NotFound } from "~/components/NotFound/NotFound";
 import { Spinner } from "~/components/Loader/Spinner";
 import { respond } from "@solidjs/web";
 import { GET } from "@solidjs/web/server-functions";

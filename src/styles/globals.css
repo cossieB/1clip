@@ -255,3 +255,10 @@ textarea {
     flex-direction: column;
     gap: 1rem;
 }
+/* touch behaviour */
+@media (pointer: coarse) {
+    html { -webkit-tap-highlight-color: transparent; overscroll-behavior-x: none }
+    a, button { touch-action: manipulation }
+    /* under 16px, iOS zooms in on focus */
+    input, textarea, select { font-size: max(16px, 1em) !important }
+}

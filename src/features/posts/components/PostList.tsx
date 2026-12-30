@@ -28,7 +28,7 @@ export function PostList(props: { filters?: PostFilters }) {
     let observer: IntersectionObserver
 
     createEffect(
-        () => posts.length,
+        () => posts().length,
         () => {
             setTimeout(() => {
                 const cards = document.querySelectorAll(`[data-post-id]`);

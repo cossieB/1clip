@@ -5,6 +5,7 @@ import { paths } from "~/router"
 import { NavNotifications } from "~/features/notifications/components/NavNotifications"
 import { useSearchParams } from "@solidjs/router"
 import { session } from "~/features/auth/authApi"
+import { notificationsMemo } from "~/features/notifications/notificationsApi"
 import { Loading, Show } from "solid-js"
 
 export function Nav() {
@@ -45,16 +46,26 @@ export function Tabbar() {
                     </button>
                 }
             >
-                <button
-                    class={styles.postmobile}
-                    aria-label="New post">
+                <a class={styles.postmobile} href={paths.posts.create()} aria-label="New post">
                     <i>+</i>
-                </button>
+                </a>
             </ShowWhenAuthed>
             <a href={paths.squads}> <HandshakeIcon /> Squads</a>
             <Loading>
             <Show when={session().data}>
-                {session => <a href={paths.users(session().user.username!)}> <User2Icon /> Profile</a>}
+                {session => (
+                    <>
+                        <a href={paths.notifications()}>
+                            <BellIcon /> Alerts
+                            <Loading>
+                                <Show when={notificationsMemo.some(n => !n.readAt)}>
+                                    <b class="badge info">new</b>
+                                </Show>
+                            </Loading>
+                        </a>
+                        <a href={paths.users(session().user.username!)}> <User2Icon /> Profile</a>
+                    </>
+                )}
             </Show>
             </Loading>
         </nav>

@@ -2,7 +2,7 @@ import { createMemo, For, Loading, Match, ParentProps, Show, Switch } from "soli
 import { getUserFn } from "../userApi";
 import { useParams } from "@solidjs/router";
 import { paths } from "~/router";
-import NotFound from "~/routes/[...404]";
+import { NotFound } from "~/components/NotFound/NotFound";
 import { AwaitedReturn } from "~/lib/utilityTypes";
 import styles from "./user[id].module.css"
 import { mediaSrc } from "~/utils/mediaSrc";

@@ -2,7 +2,7 @@ import { createMemo, Loading, refresh, Show } from "solid-js";
 import { getActorFn, getActorsWithCharactersFn } from "../actorsApi";
 import { query, useParams } from "@solidjs/router";
 import { paths } from "~/router";
-import NotFound from "~/routes/[...404]";
+import { NotFound } from "~/components/NotFound/NotFound";
 import { Spinner } from "~/components/Loader/Spinner";
 import { ActorForm } from "../components/ActorForm";
 import { GET } from "@solidjs/web/server-functions";

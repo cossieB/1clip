@@ -13,7 +13,9 @@ export default function Document(props: ParentProps) {
     <html lang="en">
       <head>
         <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#0b0b12" />
+        <meta name="mobile-web-app-capable" content="yes" />
         <meta name="description" content="1Clip is the place to show off your best gaming moments, epic screenshots, hilarious clips, jaw-dropping fanart, and immersive fanfic — all in one place." />
         <meta property="og:site_name" content="1Clip" />
         <meta property="og:type" content="website" />

@@ -6,17 +6,17 @@ import { mediaSrc } from "~/utils/mediaSrc"
 import { UserListSkeleton } from "../../Skeletons/Skeletons"
 
 export function UsersOnline() {
-    const usersOnline = createMemo(() => watchOnlineUsersFn(), {ssrSource: "client"})
+    const usersOnline = createMemo(() => watchOnlineUsersFn(), { ssrSource: "client" })
     return (
         <section class="card">
             <h2>Online</h2>
             <ul class={styles.list}>
                 <Loading fallback={<UserListSkeleton />}>
-                    <For each={usersOnline()}>
+                    <For each={usersOnline()} keyed={u => u.username}>
                         {user => <FriendStatus
-                            handle={z.string().catch("Anon").parse(user.username)}
-                            image={z.string().catch("users/anon.webp").parse(user.image)}
-                            activity={z.string().catch("In Lobby").parse(user.title)}
+                            handle={z.string().catch("Anon").parse(user().username)}
+                            image={z.string().catch("users/anon.webp").parse(user().image)}
+                            activity={z.string().catch("In Lobby").parse(user().title)}
                         />}
                     </For>
                 </Loading>
