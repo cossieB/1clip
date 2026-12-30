@@ -23,7 +23,6 @@ export const GetPostSchema = z.object({
     cursor: z.int(),
     followerId: z.uuidv7(),
     gameId: z.int(),
-    includePending: z.boolean().default(false),
     searchString: z.string().optional()
 }).partial().optional();
 

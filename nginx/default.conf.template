@@ -52,17 +52,8 @@ map $page_path $page_args {
     default "";
 }
 
-# ?dialog= and ?token= change the render on any page: never cache those
-map "$arg_dialog$arg_token" $has_dialog {
-    ""      0;
-    default 1;
-}
-map $has_dialog $upstream_args {
-    1       $args;
-    default $page_args;
-}
 # "?a=1", never "?&a=1": the app should see a canonical URL
-map $upstream_args $upstream_query {
+map $page_args $upstream_query {
     ""                 "";
     "~^&?(?<query>.*)$" "?$query";
 }
@@ -184,8 +175,8 @@ server {
         }
 
         include /etc/nginx/snippets/page-cache.conf;
-        proxy_cache_bypass $is_authed $has_dialog;   # don't read from cache
-        proxy_no_cache     $is_authed $has_dialog;   # don't write to cache
+        proxy_cache_bypass $is_authed;   # don't read from cache
+        proxy_no_cache     $is_authed;   # don't write to cache
         proxy_cache_valid  200 1d;
         proxy_cache_valid  404 10m;
     }
@@ -198,8 +189,6 @@ server {
 
         set $upstream_cookie "";         # render anonymously: nothing personal gets cached
         include /etc/nginx/snippets/page-cache.conf;
-        proxy_cache_bypass $has_dialog;
-        proxy_no_cache     $has_dialog;
         proxy_cache_valid 200 7d;
         proxy_cache_valid 404 1d;
     }

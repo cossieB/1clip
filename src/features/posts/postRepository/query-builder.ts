@@ -33,9 +33,8 @@ export function buildFilterConditions(filters: PostFilters = {}): (SQL | undefin
     const conditions: (SQL | undefined)[] = [];
     const liker = alias(users, "liker");
 
-    if (!filters.includePending) {
-        conditions.push(eq(posts.pending, false));
-    }
+    // lists never include pending uploads, and no caller can ask for them
+    conditions.push(eq(posts.pending, false));
 
     if (filters.username) {
         conditions.push(eq(users.username, filters.username));

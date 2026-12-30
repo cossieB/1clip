@@ -1,6 +1,8 @@
+import { SignupPrompt, useScrollGate } from "~/features/auth/components/SignupGate";
+import { PAGE_SIZE } from "~/features/auth/publicRead";
 import z from "zod";
 import { GetGamesSchema } from "../utils/zod";
-import { createEffect, createMemo, createSignal, Loading, onSettled } from "solid-js";
+import { createEffect, createMemo, createSignal, Loading, onSettled, Show } from "solid-js";
 import { getGamesFn } from "../gamesApi";
 import { AwaitedReturn } from "~/lib/utilityTypes";
 import { paths } from "~/router";
@@ -22,6 +24,11 @@ export function GamesList(props: { filters: z.input<typeof GetGamesSchema> }) {
         return [...prev, ...next]
     }, {
         deferStream: true
+    })
+
+    const gate = useScrollGate(() => {
+        const last = games().at(-1)
+        if (last) setCursor(last.gameId)
     })
 
     let observer: IntersectionObserver
@@ -46,7 +53,7 @@ export function GamesList(props: { filters: z.input<typeof GetGamesSchema> }) {
             if (last?.isIntersecting && !done) {
                 const gameId = Number((last.target as HTMLElement).dataset.gameId);
                 const item = games().find(game => game.gameId === gameId);
-                if (item) setCursor(gameId)
+                if (item && games().length >= PAGE_SIZE) gate.reachEnd()
             }
         })
         return () => observer?.disconnect()
@@ -62,6 +69,9 @@ export function GamesList(props: { filters: z.input<typeof GetGamesSchema> }) {
                     [`data-game-id`]: game.gameId.toString()
                 })}
             />
+            <Show when={gate.blocked()}>
+                <SignupPrompt />
+            </Show>
         </Loading>
     )
 }

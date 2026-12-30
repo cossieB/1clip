@@ -1,3 +1,4 @@
+import { gatedPage, isGated } from "../auth/isGated.server";
 import { GET } from "@solidjs/web/server-functions";
 import * as gamesRepository from "./gamesRepository";
 import { getRequestEvent, respond } from "@solidjs/web";
@@ -14,6 +15,7 @@ import { redis } from "~/utils/redis";
 export const getGamesFn = GET(async (filters: z.input<typeof GetGamesSchema>) => {
     'use server'
     const data = zodSafeParse(GetGamesSchema, filters)
+    if (await isGated(data, ["developerId", "publisherId", "actorId", "platformId"])) return gatedPage()
     try {
         const games = await gamesRepository.findAll(data)
         return respond(games, {

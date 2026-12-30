@@ -1,7 +1,7 @@
 import z from "zod"
 import { GameCreateSchema, GetGamesSchema } from "../utils/zod"
 
-export type GameQueryFilters = z.input<typeof GetGamesSchema>
+export type GameQueryFilters = Partial<NonNullable<z.output<typeof GetGamesSchema>>>
 
 export type GameInsert = {
     platforms: number[]

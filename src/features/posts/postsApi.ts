@@ -1,3 +1,4 @@
+import { gatedPage, isGated } from "../auth/isGated.server";
 import z from "zod";
 import * as postRepository from "~/features/posts/postRepository"
 import { rateLimiter } from "~/utils/rateLimiter.server";
@@ -93,6 +94,7 @@ export const getPostFn = GET(async (postId: number) => {
 export const getPostsFn = GET(async (filters: z.input<typeof GetPostSchema> = {}) => {
     'use server'
     const data = zodSafeParse(GetPostSchema, filters)
+    if (await isGated(data, ["username"])) return gatedPage()
     const userSession = await getCurrentUser()
     const post = await postRepository.findAll(data, userSession?.user.id)
     return respond(post, {

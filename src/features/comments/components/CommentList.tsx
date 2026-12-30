@@ -1,3 +1,5 @@
+import { SignupPrompt, useScrollGate } from "~/features/auth/components/SignupGate";
+import { PAGE_SIZE } from "~/features/auth/publicRead";
 import { createEffect, createOptimisticStore, createSignal, For, Loading, onSettled, Repeat, Show, snapshot } from "solid-js";
 import { getCommentsByPostIdFn } from "../commentsApi";
 import { CommentBlock } from "./CommentBlock";
@@ -29,6 +31,11 @@ export function CommentList(props: Props) {
         name: "commentList",
     })
 
+    const gate = useScrollGate(() => {
+        const last = comments.at(-1)
+        if (last) setCursor(last.commentId)
+    })
+
     let observer: IntersectionObserver
 
     createEffect(
@@ -50,7 +57,7 @@ export function CommentList(props: Props) {
             if (last?.isIntersecting && !done) {
                 const commentId = Number((last.target as HTMLElement).dataset.commentId); 
                 const item = comments.find(comment => comment.commentId === commentId); 
-                if (item) setCursor(commentId)
+                if (item && comments.length >= PAGE_SIZE) gate.reachEnd()
             }            
         })
         return () => observer?.disconnect()
@@ -73,6 +80,9 @@ export function CommentList(props: Props) {
                     setComments={setComments}
                 />}
             </For>
+            <Show when={gate.blocked()}>
+                <SignupPrompt />
+            </Show>
         </Loading>
     )
 }

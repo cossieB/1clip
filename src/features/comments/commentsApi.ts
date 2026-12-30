@@ -1,3 +1,4 @@
+import { gatedPage, isGated } from "../auth/isGated.server";
 import { zodSafeParse } from "~/utils/zodSafeParse";
 import { AddCommentSchema, GetCommentsSchema } from "./utils/zod";
 import z from "zod";
@@ -48,6 +49,8 @@ export async function addCommentFn(input: z.input<typeof AddCommentSchema>) {
 export const getCommentsByPostIdFn = GET(async (input: z.input<typeof GetCommentsSchema>) => {
     'use server'
     const data = GetCommentsSchema.parse(input);
+    // postId and replyTo come from the page itself; only paging is restricted
+    if (await isGated({ cursor: data.cursor })) return gatedPage()
     const userSession = await getCurrentUser()
     const comments = await commentsRepository.findPostComments(
         data.postId,

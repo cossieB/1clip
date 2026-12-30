@@ -1,4 +1,6 @@
-import { createEffect, createMemo, createSignal, For, Loading, onSettled, Repeat } from "solid-js";
+import { SignupPrompt, useScrollGate } from "~/features/auth/components/SignupGate";
+import { PAGE_SIZE } from "~/features/auth/publicRead";
+import { createEffect, createMemo, createSignal, For, Loading, onSettled, Repeat, Show } from "solid-js";
 import { PostFilters } from "../utils/zod";
 import { getPostsFn } from "../postsApi";
 import { useViewPost } from "../hooks/useViewPost";
@@ -25,6 +27,11 @@ export function PostList(props: { filters?: PostFilters }) {
     })
     const addPostToSet = useViewPost()
 
+    const gate = useScrollGate(() => {
+        const last = posts().at(-1)
+        if (last) setCursor(last.postId)
+    })
+
     let observer: IntersectionObserver
 
     createEffect(
@@ -44,8 +51,7 @@ export function PostList(props: { filters?: PostFilters }) {
                 const postId = Number((entry.target as HTMLElement).dataset.postId)
                 if (entry.isIntersecting) addPostToSet(postId)
                 if ((postId == lastPostId) && entry.isIntersecting && !done) {
-                    const item = posts().find(post => post.postId === postId)
-                    if (item) setCursor(postId)
+                    if (posts().length >= PAGE_SIZE) gate.reachEnd()
                 }
 
             })
@@ -63,6 +69,9 @@ export function PostList(props: { filters?: PostFilters }) {
                     }}
                 />}
             </For>
+            <Show when={gate.blocked()}>
+                <SignupPrompt />
+            </Show>
         </Loading>
     )
 }

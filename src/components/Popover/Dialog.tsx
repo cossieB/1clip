@@ -29,7 +29,7 @@ export function Dialog() {
             if (d === "signin" || d === "signup" || d === "reset")
                 return dialog.showModal()
             dialog.close()
-            // drop unknown ?dialog= values here: effects never run during SSR
+            
             if (d !== undefined)
                 setSearch({ dialog: undefined }, { replace: true })
         })

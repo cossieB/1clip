@@ -7,10 +7,13 @@ import { Trending } from "./Trending";
 import { UserNavItem } from "~/features/auth/components/UserNavItem";
 import { SearchBar } from "~/features/search/components/Searchbar";
 import { ShowWhenAuthed } from "~/features/auth/components/ShowWhenAuthed";
-import { Dialog } from "~/components/Popover/Dialog";
+import { clientOnly } from "@solidjs/web";
 import { paths } from "~/router";
 import { VerificationReminder } from "./VerificationReminder";
 import { useSearchParams } from "@solidjs/router";
+
+// Never server-rendered, so ?dialog= and ?token= don't change the HTML and nginx can cache past them
+const Dialog = clientOnly(() => import("~/components/Popover/Dialog"), { export: "Dialog" })
 
 export default function MainLayout(props: ParentProps) {
     const [, setSearch] = useSearchParams()

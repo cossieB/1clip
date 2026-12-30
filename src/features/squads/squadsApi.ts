@@ -1,3 +1,4 @@
+import { gatedPage, isGated } from "../auth/isGated.server";
 import { GET } from "@solidjs/web/server-functions";
 import z from "zod";
 import { ApplyToSquadSchema, GetApplicationsSchema, GetSquadsSchema, SquadCreateSchema, UpdateApplicationSchema, UpdateSquadSchema } from "./utils/zod";
@@ -15,6 +16,7 @@ import { awardXp, CHALLENGE } from "../challenges/challengesRepository";
 export const getSquadsFn = GET(async (filter: z.input<typeof GetSquadsSchema>) => {
     'use server'
     const data = zodSafeParse(GetSquadsSchema, filter)
+    if (await isGated(data, ["username"])) return gatedPage()
     const userSession = await getCurrentUser()
     const squads = await squadsRepository.findAll(data, userSession?.user.id)
     return respond(squads, {

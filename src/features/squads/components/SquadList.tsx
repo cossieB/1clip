@@ -1,4 +1,6 @@
-import { createEffect, createMemo, createSignal, For, Loading, onSettled, refresh } from "solid-js";
+import { SignupPrompt, useScrollGate } from "~/features/auth/components/SignupGate";
+import { PAGE_SIZE } from "~/features/auth/publicRead";
+import { createEffect, createMemo, createSignal, For, Loading, onSettled, refresh, Show } from "solid-js";
 import { getSquadsFn } from "../squadsApi";
 import { SquadBlock } from "./SquadBlock";
 import { session } from "~/features/auth/authApi";
@@ -26,6 +28,11 @@ export function SquadList(props: Props) {
         return [...prev, ...next]
     })
 
+    const gate = useScrollGate(() => {
+        const last = squads().at(-1)
+        if (last) setCursor(last.squadId)
+    })
+
     let observer: IntersectionObserver
 
     createEffect(
@@ -47,7 +54,7 @@ export function SquadList(props: Props) {
             if (last?.isIntersecting && !done) {
                 const squadId = Number((last.target as HTMLElement).dataset.squadId);
                 const item = squads().find(squad => squad.squadId === squadId);
-                if (item) setCursor(squadId)
+                if (item && squads().length >= PAGE_SIZE) gate.reachEnd()
             }
         })
         return () => observer?.disconnect()
@@ -62,6 +69,9 @@ export function SquadList(props: Props) {
                     onDelete={() => deleted.add(squad.squadId)}
                 />}
             </For>
+            <Show when={gate.blocked()}>
+                <SignupPrompt />
+            </Show>
         </Loading>
     )
 
